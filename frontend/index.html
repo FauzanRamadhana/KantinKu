@@ -37,7 +37,10 @@
   </header>
 
   <main class="container">
-    <div id="status-banner" class="banner hidden"></div>
+    <div id="status-banner" class="banner hidden" role="status" aria-live="polite">
+      <span id="status-banner-text"></span>
+      <button type="button" id="status-banner-close" class="banner-close" aria-label="Tutup notifikasi">&times;</button>
+    </div>
 
     <!-- Login / Register -->
     <section id="view-auth" class="auth-frame">
@@ -46,10 +49,11 @@
           <button id="tab-login" class="tab active" type="button">Login</button>
           <button id="tab-register" class="tab" type="button">Register</button>
         </div>
-        <form id="auth-form">
+        <form id="auth-form" novalidate>
           <div id="register-fields" class="hidden">
             <label for="auth-name">Nama Lengkap</label>
-            <input type="text" id="auth-name" placeholder="Nama lengkap" />
+            <input type="text" id="auth-name" placeholder="Nama lengkap" minlength="2" maxlength="80" />
+            <span class="field-error" id="err-auth-name"></span>
             <label for="auth-role">Role</label>
             <select id="auth-role">
               <option value="student">Student</option>
@@ -57,9 +61,11 @@
             </select>
           </div>
           <label for="auth-email">Email</label>
-          <input type="email" id="auth-email" value="budi@student.telkomuniversity.ac.id" required />
+          <input type="email" id="auth-email" value="budi@student.telkomuniversity.ac.id" autocomplete="email" required />
+          <span class="field-error" id="err-auth-email"></span>
           <label for="auth-password">Password</label>
-          <input type="password" id="auth-password" value="123" required />
+          <input type="password" id="auth-password" value="123" minlength="3" autocomplete="current-password" required />
+          <span class="field-error" id="err-auth-password"></span>
           <button type="submit" class="btn coral full" id="auth-submit">Login</button>
         </form>
         <p class="hint">Akun demo: budi@student.telkomuniversity.ac.id / siti@kantin.ac.id (password: 123)</p>
@@ -102,10 +108,19 @@
       </div>
       <div class="card asym-card">
         <h3>Tambah Menu Baru</h3>
-        <form id="menu-form" class="inline-form">
-          <input type="text" id="menu-name" placeholder="Nama menu" required />
-          <input type="number" id="menu-price" placeholder="Harga (Rp)" required />
-          <input type="text" id="menu-cat" placeholder="Kategori" value="Makanan" required />
+        <form id="menu-form" class="inline-form" novalidate>
+          <div class="inline-field">
+            <input type="text" id="menu-name" placeholder="Nama menu" minlength="2" maxlength="80" required />
+            <span class="field-error" id="err-menu-name"></span>
+          </div>
+          <div class="inline-field">
+            <input type="number" id="menu-price" placeholder="Harga (Rp)" min="1" max="10000000" step="1" inputmode="numeric" required />
+            <span class="field-error" id="err-menu-price"></span>
+          </div>
+          <div class="inline-field">
+            <input type="text" id="menu-cat" placeholder="Kategori" value="Makanan" minlength="2" maxlength="40" required />
+            <span class="field-error" id="err-menu-cat"></span>
+          </div>
           <button type="submit" class="btn primary">Simpan Menu</button>
         </form>
       </div>

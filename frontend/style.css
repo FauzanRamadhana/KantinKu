@@ -264,17 +264,63 @@ h3 {
   font-weight: 600;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.banner > span {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
 }
 
-.banner::before {
+.banner > span::before {
   content: "";
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--coral);
+  background: var(--yellow);
   border: 1.4px solid var(--ink);
   flex-shrink: 0;
+}
+
+.banner.error {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.banner.error > span::before {
+  background: var(--coral);
+}
+
+.banner.success {
+  background: var(--mint-soft);
+  color: var(--ink);
+}
+
+.banner.success > span::before {
+  background: var(--mint);
+}
+
+.banner-close {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.4px solid var(--ink);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.banner-close:hover {
+  background: var(--yellow);
 }
 
 /* Shared Cards & Blue Frames */
@@ -385,6 +431,48 @@ select {
 input:focus,
 select:focus {
   box-shadow: 0 3px 0 var(--yellow);
+}
+
+.input-error,
+.qty-stepper.input-error {
+  border-color: var(--danger-text);
+  background: #fff5f2;
+  box-shadow: 0 3px 0 var(--coral);
+}
+
+.field-error {
+  display: block;
+  min-height: 0;
+  margin-top: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--danger-text);
+  line-height: 1.35;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.card-error {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  border: 1.3px solid var(--danger-text);
+}
+
+.btn:disabled,
+.qty-btn:disabled,
+input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.menu-card.is-unavailable {
+  opacity: 0.82;
 }
 
 /* Buttons */
@@ -750,7 +838,12 @@ select:focus {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr auto;
   gap: 10px;
-  align-items: center;
+  align-items: start;
+}
+
+.inline-field {
+  display: flex;
+  flex-direction: column;
 }
 
 .simple-list {
