@@ -50,20 +50,45 @@ async function loadData() {
   renderAdminMenus();
 }
 
+window.adjustQty = (menuId, delta) => {
+  const input = document.getElementById(`qty-${menuId}`);
+  if (!input) return;
+  const current = parseInt(input.value || "1", 10);
+  const next = Math.max(1, (Number.isNaN(current) ? 1 : current) + delta);
+  input.value = next;
+};
+
 function renderMenus() {
   const grid = document.getElementById("menu-grid");
   grid.innerHTML = state.menus
     .map(
       (m) => `
       <div class="menu-card">
-        <span class="badge">${m.is_available ? "Tersedia" : "Habis"}</span>
-        <h3>${m.name}</h3>
-        <div class="menu-price">Rp ${m.price.toLocaleString("id-ID")}</div>
-        <label>Jumlah</label>
-        <input type="number" min="1" value="1" id="qty-${m.id}" />
-        <label>Jam Ambil</label>
-        <input type="text" value="12:00" id="time-${m.id}" />
-        <button class="btn primary full" onclick="placeOrder(${m.id})">Pesan Sekarang</button>
+        <div class="menu-card-body">
+          <div class="menu-card-top">
+            <span class="badge ${m.is_available ? "" : "unavailable"}">${m.is_available ? "Tersedia" : "Habis"}</span>
+          </div>
+          <h3>${m.name}</h3>
+          <div class="menu-price">Rp ${m.price.toLocaleString("id-ID")}</div>
+          <hr class="menu-divider" />
+          <div class="order-fields">
+            <div class="field-group">
+              <label for="qty-${m.id}">Jumlah</label>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" aria-label="Kurangi jumlah" onclick="adjustQty(${m.id}, -1)">−</button>
+                <input type="number" min="1" value="1" id="qty-${m.id}" />
+                <button type="button" class="qty-btn" aria-label="Tambah jumlah" onclick="adjustQty(${m.id}, 1)">+</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="time-${m.id}">Jam Ambil</label>
+              <input type="text" class="time-input" value="12:00" id="time-${m.id}" />
+            </div>
+          </div>
+        </div>
+        <div class="menu-card-footer">
+          <button class="btn primary full" onclick="placeOrder(${m.id})">Pesan Sekarang</button>
+        </div>
       </div>`
     )
     .join("");
@@ -71,20 +96,26 @@ function renderMenus() {
 
 function renderOrders() {
   const body = document.getElementById("orders-body");
+  if (!state.orders.length) {
+    body.innerHTML = `<tr><td colspan="8" class="empty-row">Belum ada pesanan.</td></tr>`;
+    return;
+  }
   body.innerHTML = state.orders
     .map(
       (o) => `
       <tr>
-        <td>#${o.id}</td>
+        <td><span class="order-id">#${o.id}</span></td>
         <td>${o.user_name || "Student"}</td>
-        <td>${o.menu_name || "Menu"}</td>
+        <td><b>${o.menu_name || "Menu"}</b></td>
         <td>${o.qty}</td>
-        <td>Rp ${(o.total_price || 0).toLocaleString("id-ID")}</td>
+        <td class="order-total">Rp ${(o.total_price || 0).toLocaleString("id-ID")}</td>
         <td>${o.pickup_time}</td>
-        <td>${o.status}</td>
+        <td><span class="status-pill status-${o.status}">${o.status}</span></td>
         <td>
-          ${o.status === "pending" ? `<button class="btn danger" onclick="cancelOrder(${o.id})">Batalkan</button>` : "—"}
-          ${state.user && state.user.role !== "student" && o.status === "pending" ? `<button class="btn dark" onclick="markReady(${o.id})">Siap</button>` : ""}
+          <div class="action-cell">
+            ${o.status === "pending" ? `<button class="btn danger" onclick="cancelOrder(${o.id})">Batalkan</button>` : "—"}
+            ${state.user && state.user.role !== "student" && o.status === "pending" ? `<button class="btn dark" onclick="markReady(${o.id})">Siap</button>` : ""}
+          </div>
         </td>
       </tr>`
     )
@@ -97,7 +128,14 @@ function renderAdminMenus() {
     .map(
       (m) => `
       <li>
-        <span><b>${m.name}</b> — Rp ${m.price.toLocaleString("id-ID")} (${m.category})</span>
+        <div class="admin-menu-info">
+          <span class="list-dot" aria-hidden="true"></span>
+          <span class="list-divider" aria-hidden="true"></span>
+          <span class="admin-menu-text">
+            <b>${m.name}</b> — <span class="admin-menu-price">Rp ${m.price.toLocaleString("id-ID")}</span>
+            <span class="admin-menu-cat">(${m.category})</span>
+          </span>
+        </div>
         <button class="btn danger" onclick="deleteMenu(${m.id})">Hapus</button>
       </li>`
     )

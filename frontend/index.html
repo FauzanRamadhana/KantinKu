@@ -4,72 +4,103 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KantinKu — Pre-Order Kantin Kampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-brand">KantinKu</div>
-    <nav id="nav-links" class="nav-links hidden">
-      <button class="nav-btn active" data-view="menus">Menus</button>
-      <button class="nav-btn" data-view="orders">My Orders</button>
-      <button class="nav-btn" id="btn-dashboard" data-view="dashboard">Dashboard</button>
-      <button class="nav-btn outline" id="btn-logout">Logout</button>
-    </nav>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="bg-ring bg-ring-1"></span>
+    <span class="bg-ring bg-ring-2"></span>
+    <span class="bg-dot bg-dot-1"></span>
+    <span class="bg-dot bg-dot-2"></span>
+  </div>
+
+  <header class="navbar-wrap">
+    <div class="navbar">
+      <div class="nav-brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span>KantinKu</span>
+      </div>
+      <nav id="nav-links" class="nav-links hidden">
+        <div class="nav-pill-track">
+          <button class="nav-btn active" data-view="menus">Menus</button>
+          <button class="nav-btn" data-view="orders">My Orders</button>
+          <button class="nav-btn" id="btn-dashboard" data-view="dashboard">Dashboard</button>
+        </div>
+        <button class="nav-btn outline" id="btn-logout">Logout</button>
+      </nav>
+    </div>
   </header>
 
   <main class="container">
     <div id="status-banner" class="banner hidden"></div>
 
     <!-- Login / Register -->
-    <section id="view-auth" class="card auth-card">
-      <div class="tabs">
-        <button id="tab-login" class="tab active">Login</button>
-        <button id="tab-register" class="tab">Register</button>
-      </div>
-      <form id="auth-form">
-        <div id="register-fields" class="hidden">
-          <label>Nama Lengkap</label>
-          <input type="text" id="auth-name" placeholder="Nama lengkap" />
-          <label>Role</label>
-          <select id="auth-role">
-            <option value="student">Student</option>
-            <option value="vendor">Vendor</option>
-          </select>
+    <section id="view-auth" class="auth-frame">
+      <div class="card auth-card">
+        <div class="tabs">
+          <button id="tab-login" class="tab active" type="button">Login</button>
+          <button id="tab-register" class="tab" type="button">Register</button>
         </div>
-        <label>Email</label>
-        <input type="email" id="auth-email" value="budi@student.telkomuniversity.ac.id" required />
-        <label>Password</label>
-        <input type="password" id="auth-password" value="123" required />
-        <button type="submit" class="btn primary full" id="auth-submit">Login</button>
-      </form>
-      <p class="hint">Akun demo: budi@student.telkomuniversity.ac.id / siti@kantin.ac.id (password: 123)</p>
+        <form id="auth-form">
+          <div id="register-fields" class="hidden">
+            <label for="auth-name">Nama Lengkap</label>
+            <input type="text" id="auth-name" placeholder="Nama lengkap" />
+            <label for="auth-role">Role</label>
+            <select id="auth-role">
+              <option value="student">Student</option>
+              <option value="vendor">Vendor</option>
+            </select>
+          </div>
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" value="budi@student.telkomuniversity.ac.id" required />
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" value="123" required />
+          <button type="submit" class="btn coral full" id="auth-submit">Login</button>
+        </form>
+        <p class="hint">Akun demo: budi@student.telkomuniversity.ac.id / siti@kantin.ac.id (password: 123)</p>
+      </div>
     </section>
 
     <!-- Menu Catalog -->
     <section id="view-menus" class="hidden">
-      <h2>Menu Kantin Tersedia</h2>
+      <div class="section-head">
+        <h2>Menu Kantin Tersedia</h2>
+      </div>
       <div id="menu-grid" class="grid"></div>
     </section>
 
     <!-- My Orders -->
     <section id="view-orders" class="hidden">
-      <h2>Riwayat & Status Pesanan</h2>
-      <div class="card">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>ID</th><th>Pemesan</th><th>Menu</th><th>Qty</th><th>Total</th><th>Ambil</th><th>Status</th><th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="orders-body"></tbody>
-        </table>
+      <div class="section-head">
+        <h2>Riwayat &amp; Status Pesanan</h2>
+      </div>
+      <div class="blue-frame">
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Pemesan</th><th>Menu</th><th>Qty</th><th>Total</th><th>Ambil</th><th>Status</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- Vendor & Admin Dashboard -->
     <section id="view-dashboard" class="hidden">
-      <h2>Vendor & Admin Dashboard</h2>
-      <div class="card">
+      <div class="section-head">
+        <h2>Vendor &amp; Admin Dashboard</h2>
+      </div>
+      <div class="card asym-card">
         <h3>Tambah Menu Baru</h3>
         <form id="menu-form" class="inline-form">
           <input type="text" id="menu-name" placeholder="Nama menu" required />
@@ -78,8 +109,8 @@
           <button type="submit" class="btn primary">Simpan Menu</button>
         </form>
       </div>
-      <div class="card">
-        <h3>Kelola Daftar Menu</h3>
+      <div class="blue-frame">
+        <h3 class="frame-title">Kelola Daftar Menu</h3>
         <ul id="admin-menu-list" class="simple-list"></ul>
       </div>
     </section>
