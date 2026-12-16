@@ -25,13 +25,25 @@
         </span>
         <span>KantinKu</span>
       </div>
-      <nav id="nav-links" class="nav-links hidden">
+
+      <!-- Guest Navbar (Login / Register + Profil Tim) -->
+      <nav id="nav-guest" class="nav-links">
         <div class="nav-pill-track">
-          <button class="nav-btn active" data-view="menus">Menus</button>
-          <button class="nav-btn" data-view="orders">My Orders</button>
-          <button class="nav-btn" id="btn-dashboard" data-view="dashboard">Dashboard</button>
+          <button type="button" class="nav-btn active" id="guest-btn-auth" data-guest-view="auth">Sign In</button>
+          <button type="button" class="nav-btn" id="guest-btn-profile" data-guest-view="profile">Profil Tim</button>
         </div>
-        <button class="nav-btn outline" id="btn-logout">Logout</button>
+        <button type="button" class="nav-btn outline" id="nav-auth-switch">Register</button>
+      </nav>
+
+      <!-- Authenticated Navbar -->
+      <nav id="nav-links" class="nav-links hidden">
+        <span id="nav-user-chip" class="user-chip"></span>
+        <div class="nav-pill-track">
+          <button type="button" class="nav-btn active" id="btn-menus" data-view="menus">Menu Catalog</button>
+          <button type="button" class="nav-btn" id="btn-orders" data-view="orders">My Orders</button>
+          <button type="button" class="nav-btn" id="btn-dashboard" data-view="dashboard">Dashboard</button>
+        </div>
+        <button type="button" class="nav-btn outline" id="btn-logout">Logout</button>
       </nav>
     </div>
   </header>
@@ -49,6 +61,7 @@
           <button id="tab-login" class="tab active" type="button">Login</button>
           <button id="tab-register" class="tab" type="button">Register</button>
         </div>
+        <h3 id="auth-heading" class="auth-heading">Sign In</h3>
         <form id="auth-form" novalidate>
           <div id="register-fields" class="hidden">
             <label for="auth-name">Nama Lengkap</label>
@@ -68,14 +81,25 @@
           <span class="field-error" id="err-auth-password"></span>
           <button type="submit" class="btn coral full" id="auth-submit">Login</button>
         </form>
-        <p class="hint">Akun demo: budi@student.telkomuniversity.ac.id / siti@kantin.ac.id (password: 123)</p>
+        <p class="auth-switch-text">
+          <span id="auth-switch-label">Belum punya akun?</span>
+          <button type="button" id="auth-switch-link" class="link-btn">Klik Register</button>
+        </p>
+        <p class="hint">
+          Akun demo (password: <b>123</b>):<br />
+          Student: <code>budi@student.telkomuniversity.ac.id</code><br />
+          Vendor: <code>siti@kantin.ac.id</code> · Admin: <code>admin@kantinku.ac.id</code>
+        </p>
       </div>
     </section>
 
     <!-- Menu Catalog -->
     <section id="view-menus" class="hidden">
       <div class="section-head">
-        <h2>Menu Kantin Tersedia</h2>
+        <div>
+          <h2>Menu Kantin Tersedia</h2>
+          <p class="section-subtitle">Pilih menu, isi jumlah (qty) dan jam ambil, lalu klik Pesan Sekarang</p>
+        </div>
       </div>
       <div id="menu-grid" class="grid"></div>
     </section>
@@ -83,7 +107,10 @@
     <!-- My Orders -->
     <section id="view-orders" class="hidden">
       <div class="section-head">
-        <h2>Riwayat &amp; Status Pesanan</h2>
+        <div>
+          <h2 id="orders-heading">Riwayat &amp; Status Pesanan</h2>
+          <p id="orders-subtitle" class="section-subtitle">Pantau status pesanan Anda atau batalkan pesanan yang masih pending</p>
+        </div>
       </div>
       <div class="blue-frame">
         <div class="card table-card">
@@ -104,29 +131,143 @@
     <!-- Vendor & Admin Dashboard -->
     <section id="view-dashboard" class="hidden">
       <div class="section-head">
-        <h2>Vendor &amp; Admin Dashboard</h2>
+        <div>
+          <h2 id="dashboard-heading">Vendor Dashboard</h2>
+          <p id="dashboard-subtitle" class="section-subtitle">Kelola pesanan masuk dan katalog menu kantin</p>
+        </div>
       </div>
-      <div class="card asym-card">
-        <h3>Tambah Menu Baru</h3>
-        <form id="menu-form" class="inline-form" novalidate>
+
+      <!-- 1. Incoming Orders -->
+      <div id="incoming-orders-section" class="blue-frame">
+        <div class="frame-header">
+          <h3 class="frame-title">1. Incoming Orders</h3>
+          <span id="incoming-count" class="frame-count">0 pesanan aktif</span>
+        </div>
+        <div id="incoming-orders-list" class="incoming-list"></div>
+      </div>
+
+      <!-- 2. Manage Menus (CRUD) -->
+      <div id="manage-menus-section" class="card asym-card">
+        <div class="card-head-row">
+          <h3 id="menu-form-title">2. Manage Menus (CRUD) — Tambah Menu Baru</h3>
+          <button type="button" id="btn-cancel-menu-edit" class="btn secondary hidden">Batal Edit</button>
+        </div>
+        <form id="menu-form" class="menu-crud-form" novalidate>
           <div class="inline-field">
+            <label for="menu-name">Nama Menu</label>
             <input type="text" id="menu-name" placeholder="Nama menu" minlength="2" maxlength="80" required />
             <span class="field-error" id="err-menu-name"></span>
           </div>
           <div class="inline-field">
+            <label for="menu-price">Harga (Rp)</label>
             <input type="number" id="menu-price" placeholder="Harga (Rp)" min="1" max="10000000" step="1" inputmode="numeric" required />
             <span class="field-error" id="err-menu-price"></span>
           </div>
           <div class="inline-field">
+            <label for="menu-cat">Kategori</label>
             <input type="text" id="menu-cat" placeholder="Kategori" value="Makanan" minlength="2" maxlength="40" required />
             <span class="field-error" id="err-menu-cat"></span>
           </div>
-          <button type="submit" class="btn primary">Simpan Menu</button>
+          <div class="inline-field">
+            <label for="menu-available">Ketersediaan</label>
+            <select id="menu-available">
+              <option value="true">Tersedia (Yes)</option>
+              <option value="false">Habis (No)</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="menu-submit-btn" class="btn primary">Simpan Menu</button>
+          </div>
         </form>
+
+        <hr class="menu-divider section-divider" />
+        <h4 class="subheading">Daftar Menu Kantin</h4>
+        <ul id="admin-menu-list" class="simple-list boxed-list"></ul>
       </div>
+
+      <!-- Manage Users (Admin CRUD) -->
+      <div id="admin-users-section" class="blue-frame hidden">
+        <div class="frame-header">
+          <h3 class="frame-title">Manage Users (Admin CRUD)</h3>
+          <span id="users-count" class="frame-count">0 user</span>
+        </div>
+        <div class="card inner-crud-card">
+          <div class="card-head-row">
+            <h4 id="user-form-title" class="subheading">Tambah User Baru</h4>
+            <button type="button" id="btn-cancel-user-edit" class="btn secondary hidden">Batal Edit</button>
+          </div>
+          <form id="user-form" class="user-crud-form" novalidate>
+            <div class="inline-field">
+              <label for="user-name">Nama Lengkap</label>
+              <input type="text" id="user-name" placeholder="Nama lengkap" minlength="2" maxlength="80" required />
+              <span class="field-error" id="err-user-name"></span>
+            </div>
+            <div class="inline-field">
+              <label for="user-email">Email</label>
+              <input type="email" id="user-email" placeholder="email@campus.ac.id" required />
+              <span class="field-error" id="err-user-email"></span>
+            </div>
+            <div class="inline-field">
+              <label for="user-password" id="user-password-label">Password</label>
+              <input type="password" id="user-password" placeholder="Min. 3 karakter" minlength="3" />
+              <span class="field-error" id="err-user-password"></span>
+            </div>
+            <div class="inline-field">
+              <label for="user-role">Role</label>
+              <select id="user-role">
+                <option value="student">Student</option>
+                <option value="vendor">Vendor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="user-submit-btn" class="btn primary">Add User</button>
+            </div>
+          </form>
+        </div>
+        <ul id="admin-user-list" class="simple-list"></ul>
+      </div>
+    </section>
+
+    <!-- Team Profile Page (Tugas 12 — PaaS Vercel) -->
+    <section id="view-profile" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2>Profil Anggota Kelompok</h2>
+          <p class="section-subtitle">Kelompok <b>Yang Es Es Aja</b> · Kelas BSIF-49-EXT01 · Komputasi Awan &amp; Terdistribusi (CAK3EAB3)</p>
+        </div>
+      </div>
+
       <div class="blue-frame">
-        <h3 class="frame-title">Kelola Daftar Menu</h3>
-        <ul id="admin-menu-list" class="simple-list"></ul>
+        <div class="profile-grid">
+          <article class="profile-card">
+            <div class="profile-avatar avatar-coral">AD</div>
+            <h3>Achmad Dani Saputra</h3>
+            <span class="nim-pill">103012580004</span>
+            <p class="profile-role">Frontend UI/UX, Wireframe &amp; PaaS Deployment (Vercel)</p>
+          </article>
+
+          <article class="profile-card">
+            <div class="profile-avatar avatar-yellow">MF</div>
+            <h3>Muhammad Fadhil Bayhaqi</h3>
+            <span class="nim-pill">103012580038</span>
+            <p class="profile-role">Backend REST API, Entity Design &amp; High-Level Architecture</p>
+          </article>
+
+          <article class="profile-card">
+            <div class="profile-avatar avatar-blue">SA</div>
+            <h3>Saputra Ari Wijaya</h3>
+            <span class="nim-pill">103012580049</span>
+            <p class="profile-role">AWS EC2 IaaS, Load Balancing &amp; Analisis Keamanan Cloud</p>
+          </article>
+
+          <article class="profile-card">
+            <div class="profile-avatar avatar-mint">FR</div>
+            <h3>Fauzan Ramadhana Sadikin</h3>
+            <span class="nim-pill">103012580025</span>
+            <p class="profile-role">Subnetting, Three-Tier Architecture &amp; Dokumentasi Proyek</p>
+          </article>
+        </div>
       </div>
     </section>
   </main>

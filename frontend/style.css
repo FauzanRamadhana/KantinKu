@@ -922,26 +922,386 @@ input:disabled {
   font-weight: 600;
 }
 
+/* Navbar User Chip */
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  background: #f8f9fb;
+  border: var(--stroke);
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Auth Enhancements */
+.auth-heading {
+  text-align: center;
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+}
+
+.auth-switch-text {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.link-btn {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--coral);
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0 2px;
+}
+
+.link-btn:hover {
+  color: var(--coral-hover);
+}
+
+.hint code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Section Subtitle */
+.section-subtitle {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Live Total Strip on Menu Card (matches Total $120.00 / Next card) */
+.menu-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px dashed rgba(26, 26, 26, 0.25);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.menu-total-val {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+/* Extra Button Variants */
+.btn.secondary {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+
+.btn.secondary:hover {
+  background: #f1f5f9;
+}
+
+.btn.info {
+  background: #e0f4fc;
+  color: var(--ink);
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+
+.btn.info:hover {
+  background: #bae6fd;
+}
+
+/* Dashboard Frame Headers & Incoming Orders */
+.frame-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.frame-header .frame-title {
+  margin-bottom: 0;
+}
+
+.frame-count {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.incoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.incoming-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--surface);
+  border: var(--stroke);
+  border-radius: 16px;
+  padding: 14px 16px;
+  flex-wrap: wrap;
+}
+
+.incoming-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.incoming-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.incoming-meta {
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.incoming-empty {
+  background: var(--surface);
+  border: var(--stroke);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Dashboard CRUD Forms & Lists */
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.card-head-row h3,
+.card-head-row h4 {
+  margin-bottom: 0;
+}
+
+.subheading {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.section-divider {
+  margin: 22px 0 18px;
+}
+
+.menu-crud-form,
+.user-crud-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 14px;
+  align-items: start;
+}
+
+.menu-crud-form label,
+.user-crud-form label {
+  margin-top: 0;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.inner-crud-card {
+  margin-bottom: 14px !important;
+  padding: 18px;
+}
+
+.boxed-list li {
+  background: #fafafa;
+}
+
+.item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.role-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1.4px solid var(--ink);
+  background: #f3f4f6;
+  color: var(--ink);
+}
+
+.role-pill.role-student {
+  background: #e0f4fc;
+}
+
+.role-pill.role-vendor {
+  background: var(--yellow);
+}
+
+.role-pill.role-admin {
+  background: var(--coral);
+  color: var(--surface);
+}
+
+/* Team Profile Page (Tugas 12 — PaaS Vercel) */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.profile-card {
+  background: var(--surface);
+  border: var(--stroke);
+  border-radius: 22px 0 22px 22px;
+  padding: 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.profile-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: var(--stroke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 6px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.avatar-coral {
+  background: var(--coral);
+  color: var(--surface);
+}
+
+.avatar-yellow {
+  background: var(--yellow);
+}
+
+.avatar-blue {
+  background: var(--blue);
+  color: var(--surface);
+}
+
+.avatar-mint {
+  background: var(--mint);
+}
+
+.profile-card h3 {
+  font-size: 1.04rem;
+  margin-bottom: 2px;
+}
+
+.nim-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.profile-role {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1.4px dashed rgba(26, 26, 26, 0.25);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 /* Responsive Adjustments */
 @media (max-width: 720px) {
   .navbar {
     padding: 12px 14px;
   }
 
-  .inline-form {
+  .inline-form,
+  .menu-crud-form,
+  .user-crud-form {
     grid-template-columns: 1fr;
   }
 
-  .inline-form .btn {
+  .inline-form .btn,
+  .form-actions .btn {
     width: 100%;
   }
 
-  .simple-list li {
+  .simple-list li,
+  .incoming-item {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .simple-list li .btn {
+  .item-actions {
     align-self: flex-end;
   }
 }
