@@ -61,6 +61,13 @@ def test_update_order_status(client):
     assert client.get("/api/orders").json[0]["status"] == "ready"
 
 
+def test_complete_ready_order(client):
+    client.put("/api/orders/101", json={"status": "ready"})
+    res = client.put("/api/orders/101", json={"status": "completed"})
+    assert res.status_code == 200
+    assert client.get("/api/orders").json[0]["status"] == "completed"
+
+
 @pytest.mark.parametrize("status", ["ngawur", "", None, 1, ["ready"]])
 def test_update_order_rejects_invalid_status(client, status):
     assert client.put("/api/orders/101", json={"status": status}).status_code == 400

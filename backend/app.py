@@ -26,7 +26,7 @@ orders = [
 ]
 
 
-ORDER_STATUSES = ("pending", "ready")
+ORDER_STATUSES = ("pending", "ready", "completed")
 
 
 class ValidationError(Exception):
@@ -69,6 +69,12 @@ def parse_bool(value, field):
     return value
 
 
+def email_taken(email, exclude_id=None):
+    """Cek email tanpa membedakan huruf besar/kecil; exclude_id untuk user yang sedang diedit."""
+    target = str(email).strip().lower()
+    return any(str(u["email"]).strip().lower() == target and u["id"] != exclude_id for u in users)
+
+
 @app.get("/api/health")
 def health():
     return jsonify({"status": "ok", "app": os.getenv("APP_NAME", "KantinKu")})
@@ -96,6 +102,8 @@ def create_user():
     data = get_body()
     if not data.get("name") or not data.get("email"):
         return jsonify({"error": "Name dan email wajib diisi"}), 400
+    if email_taken(data["email"]):
+        return jsonify({"error": "Email sudah terdaftar"}), 409
     new_user = {
         "id": next_id(users),
         "name": data["name"],
@@ -113,7 +121,12 @@ def update_user(user_id):
     user = next((u for u in users if u["id"] == user_id), None)
     if not user:
         return jsonify({"error": "User tidak ditemukan"}), 404
-    for field in ("name", "email", "role"):
+    # Validasi dulu agar user tidak berubah sebagian saat ada input salah
+    if "email" in data and email_taken(data["email"], exclude_id=user_id):
+        return jsonify({"error": "Email sudah terdaftar"}), 409
+    if "password" in data and (not isinstance(data["password"], str) or not data["password"].strip()):
+        raise ValidationError("password tidak boleh kosong")
+    for field in ("name", "email", "role", "password"):
         if field in data:
             user[field] = data[field]
     return jsonify({k: v for k, v in user.items() if k != "password"})

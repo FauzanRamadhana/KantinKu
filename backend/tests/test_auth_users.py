@@ -55,6 +55,46 @@ def test_update_user(client):
     assert res.json["email"] == BUDI
 
 
+def test_update_password_replaces_old_one(client):
+    res = client.put("/api/users/1", json={"password": "baru123"})
+    assert res.status_code == 200
+    assert "password" not in res.json
+    assert client.post("/api/auth/login", json={"email": BUDI, "password": "baru123"}).status_code == 200
+    assert client.post("/api/auth/login", json={"email": BUDI, "password": "123"}).status_code == 401
+
+
+def test_update_without_password_keeps_old_one(client):
+    client.put("/api/users/1", json={"name": "Budi Baru"})
+    assert client.post("/api/auth/login", json={"email": BUDI, "password": "123"}).status_code == 200
+
+
+@pytest.mark.parametrize("password", ["", "   ", None, 123])
+def test_invalid_password_leaves_user_unchanged(client, password):
+    res = client.put("/api/users/1", json={"name": "Nama Baru", "password": password})
+    assert res.status_code == 400
+    assert client.get("/api/users").json[0]["name"] == "Budi Santoso"
+    assert client.post("/api/auth/login", json={"email": BUDI, "password": "123"}).status_code == 200
+
+
+@pytest.mark.parametrize("email", ["siti@kantin.ac.id", "SITI@Kantin.ac.id"])
+def test_create_user_rejects_duplicate_email(client, email):
+    res = client.post("/api/users", json={"name": "Duplikat", "email": email})
+    assert res.status_code == 409
+    assert res.json["error"] == "Email sudah terdaftar"
+    assert len(client.get("/api/users").json) == 3
+
+
+def test_update_user_rejects_email_of_other_user(client):
+    res = client.put("/api/users/1", json={"name": "Nama Baru", "email": "siti@kantin.ac.id"})
+    assert res.status_code == 409
+    user = client.get("/api/users").json[0]
+    assert (user["name"], user["email"]) == ("Budi Santoso", BUDI)
+
+
+def test_update_user_can_keep_own_email(client):
+    assert client.put("/api/users/1", json={"name": "Budi Baru", "email": BUDI}).status_code == 200
+
+
 def test_delete_user(client):
     res = client.delete("/api/users/1")
     assert res.status_code == 200
