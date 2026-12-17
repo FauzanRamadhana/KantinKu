@@ -26,8 +26,47 @@ orders = [
 ]
 
 
+ORDER_STATUSES = ("pending", "ready")
+
+
+class ValidationError(Exception):
+    pass
+
+
+@app.errorhandler(ValidationError)
+def handle_validation_error(err):
+    return jsonify({"error": str(err)}), 400
+
+
 def next_id(items):
     return max((item["id"] for item in items), default=0) + 1
+
+
+def get_body():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        raise ValidationError("Body harus berupa objek JSON")
+    return data
+
+
+def parse_int(value, field, minimum=None):
+    """Terima integer atau string angka ("15000"); tolak boolean, pecahan, dan teks."""
+    is_fraction = isinstance(value, float) and not value.is_integer()
+    if isinstance(value, bool) or is_fraction:
+        raise ValidationError(f"{field} harus berupa bilangan bulat")
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise ValidationError(f"{field} harus berupa bilangan bulat")
+    if minimum is not None and number < minimum:
+        raise ValidationError(f"{field} minimal {minimum}")
+    return number
+
+
+def parse_bool(value, field):
+    if not isinstance(value, bool):
+        raise ValidationError(f"{field} harus berupa true atau false")
+    return value
 
 
 @app.get("/api/health")
@@ -38,7 +77,7 @@ def health():
 # --- AUTH & USERS CRUD ---
 @app.post("/api/auth/login")
 def login():
-    data = request.get_json(silent=True) or {}
+    data = get_body()
     email = data.get("email", "")
     password = data.get("password", "")
     user = next((u for u in users if u["email"] == email and u["password"] == password), None)
@@ -54,7 +93,7 @@ def get_users():
 
 @app.post("/api/users")
 def create_user():
-    data = request.get_json(silent=True) or {}
+    data = get_body()
     if not data.get("name") or not data.get("email"):
         return jsonify({"error": "Name dan email wajib diisi"}), 400
     new_user = {
@@ -70,7 +109,7 @@ def create_user():
 
 @app.put("/api/users/<int:user_id>")
 def update_user(user_id):
-    data = request.get_json(silent=True) or {}
+    data = get_body()
     user = next((u for u in users if u["id"] == user_id), None)
     if not user:
         return jsonify({"error": "User tidak ditemukan"}), 404
@@ -98,16 +137,16 @@ def get_menus():
 
 @app.post("/api/menus")
 def create_menu():
-    data = request.get_json(silent=True) or {}
+    data = get_body()
     if not data.get("name") or data.get("price") is None:
         return jsonify({"error": "Nama menu dan harga wajib diisi"}), 400
     new_menu = {
         "id": next_id(menus),
-        "vendor_id": int(data.get("vendor_id", 2)),
+        "vendor_id": parse_int(data.get("vendor_id", 2), "vendor_id"),
         "name": data["name"],
-        "price": int(data["price"]),
+        "price": parse_int(data["price"], "price", minimum=0),
         "category": data.get("category", "Makanan"),
-        "is_available": bool(data.get("is_available", True)),
+        "is_available": parse_bool(data.get("is_available", True), "is_available"),
     }
     menus.append(new_menu)
     return jsonify(new_menu), 201
@@ -115,17 +154,17 @@ def create_menu():
 
 @app.put("/api/menus/<int:menu_id>")
 def update_menu(menu_id):
-    data = request.get_json(silent=True) or {}
+    data = get_body()
     menu = next((m for m in menus if m["id"] == menu_id), None)
     if not menu:
         return jsonify({"error": "Menu tidak ditemukan"}), 404
-    for field in ("name", "category"):
-        if field in data:
-            menu[field] = data[field]
+    # Validasi semua field dulu agar menu tidak berubah sebagian saat ada input salah
+    changes = {field: data[field] for field in ("name", "category") if field in data}
     if "price" in data:
-        menu["price"] = int(data["price"])
+        changes["price"] = parse_int(data["price"], "price", minimum=0)
     if "is_available" in data:
-        menu["is_available"] = bool(data["is_available"])
+        changes["is_available"] = parse_bool(data["is_available"], "is_available")
+    menu.update(changes)
     return jsonify(menu)
 
 
@@ -156,10 +195,10 @@ def get_orders():
 
 @app.post("/api/orders")
 def create_order():
-    data = request.get_json(silent=True) or {}
-    user_id = int(data.get("user_id", 0))
-    menu_id = int(data.get("menu_id", 0))
-    qty = int(data.get("qty", 1))
+    data = get_body()
+    user_id = parse_int(data.get("user_id", 0), "user_id")
+    menu_id = parse_int(data.get("menu_id", 0), "menu_id")
+    qty = parse_int(data.get("qty", 1), "qty")
 
     user = next((u for u in users if u["id"] == user_id), None)
     menu = next((m for m in menus if m["id"] == menu_id), None)
@@ -185,11 +224,13 @@ def create_order():
 
 @app.put("/api/orders/<int:order_id>")
 def update_order(order_id):
-    data = request.get_json(silent=True) or {}
+    data = get_body()
     order = next((o for o in orders if o["id"] == order_id), None)
     if not order:
         return jsonify({"error": "Order tidak ditemukan"}), 404
     if "status" in data:
+        if data["status"] not in ORDER_STATUSES:
+            raise ValidationError(f"status harus salah satu dari: {', '.join(ORDER_STATUSES)}")
         order["status"] = data["status"]
     return jsonify(order)
 
